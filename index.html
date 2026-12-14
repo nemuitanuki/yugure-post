@@ -37,16 +37,18 @@ button:focus-visible,a:focus-visible{outline:2px solid currentColor;outline-offs
 header{position:absolute;top:var(--top);width:100%;padding:0 max(env(safe-area-inset-left),5vw) 0 max(env(safe-area-inset-right),5vw);justify-content:space-between}
 .stamp{gap:10px;font-size:clamp(1.05rem,1.55vw,1.4rem);letter-spacing:.14em}
 .stamp svg{width:clamp(42px,4vw,62px);filter:drop-shadow(0 1px 4px #3c211d42)}
-#music{gap:12px;text-align:left}
+#music{margin-left:auto;gap:10px;text-align:left}
+#fullSong{position:relative;display:flex;align-items:center;min-height:44px;margin-left:12px;padding-left:13px;font-size:1rem;letter-spacing:.06em;text-underline-offset:.32em;white-space:nowrap}
+#fullSong::before{content:'';position:absolute;left:0;height:20px;width:1px;background:currentColor;opacity:.6}
 .disc{position:relative;display:block;width:44px;aspect-ratio:1;border-radius:50%;box-shadow:0 1px 6px #271c1a47;
 background:radial-gradient(circle,#482a20 0 4%,#ffbc91 5% 8%,#df795c 9% 26%,transparent 27%),
 repeating-radial-gradient(circle,#fff1 0 .6px,transparent .8px 2px),conic-gradient(#252124,#514743 11%,#262323 23% 43%,#66554d 57%,#211f20 72%,#252124);animation:spin 7s linear infinite paused}
 #music[aria-pressed=true] .disc{animation-play-state:running}
 @keyframes spin{to{transform:rotate(360deg)}}
 .track{display:grid;gap:3px;font:1.17rem/1.05 Georgia,serif;letter-spacing:.03em}
-.track small{font: .75rem/1.15 Georgia,serif;letter-spacing:.06em}
 #music[aria-pressed=false] .pause,#music[aria-pressed=true] .play{display:none}
-#fallback{position:absolute;top:calc(var(--top) + 52px);right:5vw;text-decoration:underline;font-size:1rem;background:#52352ecc;border-radius:4px;padding:.4em .7em;z-index:2}
+.track small{font: .82rem/1.15 Pen,'Kaiti SC','KaiTi',serif;letter-spacing:.08em}
+#fallback{position:absolute;top:calc(var(--top) + 47px);right:5vw;font-size:.875rem;background:#52352ecc;border-radius:4px;padding:.4em .7em;z-index:2}
 main{position:absolute;inset:calc(var(--top) + 55px) 0 calc(var(--bottom) + 82px);display:flex;flex-direction:column;overflow:auto;scrollbar-width:none;padding:0 4%}
 section{margin:auto;width:100%;text-align:center;
   animation:appear .68s ease both;font-size:clamp(1rem,min(4.85vw,3.35vh),2.1rem);letter-spacing:.055em;line-height:1.85}
@@ -76,12 +78,14 @@ figcaption{padding:.45em 0 .1em;font-size:clamp(1rem,2.8vh,1.65rem);letter-spaci
 figcaption small{display:block;font-size:max(.875rem,.73em);color:#795e51;margin-top:.25em}
 figcaption span{color:#c35646;margin:0 .55em}
 @media(max-width:600px){
-  .disc{width:36px}#music{gap:8px}.track{font-size:1rem}#music svg{width:16px}
+  .disc{width:34px}#music{gap:6px}.track{font-size:1rem}#music svg{width:16px}
+  #fullSong{font-size:.938rem;margin-left:8px;padding-left:9px}
   .stamp{gap:6px;letter-spacing:.08em}.opening{bottom:6vh}
   html{background:#231b1b}
   section{letter-spacing:.025em}
   p+p{margin-top:.86em}
 }
+@media(max-width:365px){.stamp svg{width:32px}.stamp{font-size:1rem}.disc{display:none}}
 @media(max-height:590px){
   body{--top:max(env(safe-area-inset-top),6px);--bottom:max(env(safe-area-inset-bottom),4px)}
   main{inset:calc(var(--top) + 48px) 0 calc(var(--bottom) + 57px)}
@@ -109,29 +113,38 @@ const pages = [...document.querySelectorAll('section')];
 const views = [...document.querySelectorAll('#views img')];
 const audio = select('audio');
 const music = select('#music');
+const fullSong = select('#fullSong');
+const musicState = select('.track small');
 const fallback = select('#fallback');
 const next = select('#next');
 const again = select('#again');
 let index = 0;
 let touchedMusic = false;
 let lastTurn = -Infinity;
+audio.loop = false;
 audio.volume = .53;
 
 function sound(on) {
   touchedMusic = true;
   fallback.hidden = true;
-  if (on) audio.play().catch(err => {
+  if (!on) {
+    audio.pause();
+    return;
+  }
+  if (audio.ended) audio.currentTime = 0;
+  audio.play().catch(err => {
     if (err.name !== 'AbortError') fallback.hidden = false;
   });
-  else audio.pause();
 }
 function syncAudio() {
-  const on = !audio.paused && !audio.error;
+  const on = !audio.paused && !audio.ended && !audio.error;
+  musicState.textContent = audio.ended ? '重新试听' : '原唱试听';
   music.setAttribute('aria-pressed', String(on));
-  music.setAttribute('aria-label', (on ? '暂停' : '播放') + '披头士 Let It Be 试听');
+  music.setAttribute('aria-label', (on ? '暂停' : audio.ended ? '重新播放' : '播放') + '披头士 Let It Be 试听');
 }
-for (const name of ['playing','pause','error']) audio.addEventListener(name,syncAudio);
-music.onclick = () => sound(audio.paused || Boolean(audio.error));
+for (const name of ['playing','pause','ended','error']) audio.addEventListener(name,syncAudio);
+music.onclick = () => sound(audio.paused || audio.ended || Boolean(audio.error));
+fullSong.onclick = () => sound(false);
 
 const markers = pages.map((_, i) => {
   const b = document.createElement('button');
@@ -193,7 +206,7 @@ async function openLetter(){
  try{
    const raw=Uint8Array.from(atob(fragment.replace(/-/g,'+').replace(/_/g,'/')+'=='),c=>c.charCodeAt(0));
    const key=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt']);
-   const reply=await fetch('letter.bin?v=90a2fd06e662');
+   const reply=await fetch('letter.bin?v=26f7701d5633');
    if(!reply.ok)throw Error('load');
    const bytes=new Uint8Array(await reply.arrayBuffer());
    const data=await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes.slice(0,12)},key,bytes.slice(12));

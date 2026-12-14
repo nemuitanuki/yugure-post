@@ -7,9 +7,10 @@
 <meta name="robots" content="noindex,nofollow,noarchive,noimageindex">
 <meta name="referrer" content="no-referrer">
 <title>一封信</title>
-
-
+<link rel="preload" as="image" href="scene-6.webp">
+<link rel="preload" as="font" type="font/woff" href="pen.woff?v=4" crossorigin>
 <style>
+@font-face{font-family:Pen;src:url('pen.woff?v=4') format('woff');font-display:swap}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html,body{margin:0;height:100%;background:#382d31}
@@ -136,9 +137,44 @@ figcaption span{color:#c35646;margin:0 .55em}
   .albumFoot{padding-bottom:max(5px,env(safe-area-inset-bottom))}
 }
 
-#note{display:grid;place-items:center;height:100%;text-align:center;font:17px/2 system-ui,sans-serif;letter-spacing:.1em;padding:2rem;color:#583932;text-shadow:none;background:linear-gradient(#ffe2c9,#f2d5cf 58%,#b9b8ce)}
-</style></head><body><div id="note" role="status">正在拆信…</div>
+#gate{position:fixed;inset:0;display:grid;place-items:center;background:linear-gradient(#47272742,#42201144 48%,#1b11144d),url('scene-6.webp') 63% 56%/cover no-repeat,linear-gradient(#e8b799,#845a55);cursor:default}
+.invitation{width:min(88%,440px);display:flex;align-items:center;flex-direction:column;text-align:center;transform:translateY(-4vh)}
+.mail{width:clamp(122px,min(44vw,23vh),194px);filter:drop-shadow(0 7px 10px #4c210f42);margin-bottom:clamp(14px,3vh,30px)}
+#message{font-size:clamp(1.25rem,5.4vw,1.75rem);line-height:1.6;letter-spacing:.13em;text-shadow:0 1px 7px #4c231fa8,0 0 24px #4124129c}
+#progress{width:min(65%,218px);height:54px;display:grid;justify-items:center;margin-top:19px;gap:10px}
+.bar{position:relative;width:100%;height:4px;border-radius:4px;background:#fff6eb50;box-shadow:0 1px 6px #37170724}
+#fill{height:100%;width:0;background:#fff8e8;border-radius:4px;transition:width .2s linear}
+#rate{font:16px/1.3 Georgia,serif;letter-spacing:.08em;font-variant-numeric:tabular-nums;text-shadow:0 1px 6px #230700ba}
+#unseal{margin-top:16px;gap:.5em;font-size:1.23rem;letter-spacing:.14em;min-height:52px;color:#583b32;background:#fff7e7;padding:0 1.65em 0 1.8em;border-radius:32px;box-shadow:0 4px 15px #44200e32;text-shadow:none;transition:transform .15s}
+#unseal:active{transform:scale(.97)}
+#unseal:focus-visible{outline-color:white}
+#gate.ready{cursor:pointer}
+#gate.ready #message{font:italic 1.2rem/1.6 Georgia,serif;letter-spacing:.05em}
+#gate.ready .mail{animation:float 3.6s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-5px) rotate(1deg)}}
+@media(max-height:415px){.mail{width:104px;margin-bottom:8px}.invitation{transform:none}#unseal{margin-top:9px}}
+
+</style></head><body>
+<div id="gate">
+  <div class="invitation">
+    <svg viewBox="0 0 180 116" class="mail" fill="none" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+      <g transform="rotate(-7 90 57)">
+        <rect x="24" y="15" width="132" height="87" rx="5" fill="#ffedce" stroke="#fff9ee" stroke-width="2"/>
+        <path d="M25 97 74 54h32l49 43q0 5-5 5H30q-5 0-5-5Z" fill="#fff4de" stroke="#d7ac85"/>
+        <path d="M25 21q0-6 5-6h120q6 0 5 6L99 68q-9 8-18 0Z" fill="#fffaf0" stroke="#e4bd9d"/>
+        <path d="M90 79C83 74 72 67 77 60q5-7 13 1 8-8 13-1C108 67 97 75 90 79Z" fill="#cf6252"/>
+      </g>
+      <g stroke="#fff6dc" stroke-width="1.8"><path d="M14 27 7 23m13-7-4-8m143 81 9 2m-12 5 6 6"/></g>
+    </svg>
+    <div id="message" role="status" aria-live="polite">正在准备音乐</div>
+    <div id="progress"><div class="bar"><div id="fill"></div></div><span id="rate">0%</span></div>
+    <button id="unseal" hidden>轻点拆信</button>
+  </div>
+</div>
+<audio preload="auto" playsinline></audio>
+
 <script>
+const files={"letter":"letter.bin?v=77ab430395a2","song":"track.bin?v=e04fea23ee15","photos":["photo-1.bin?v=8db54c3cf246","photo-2.bin?v=df46fe3f52ce","photo-3.bin?v=50edb153b148","photo-4.bin?v=b817f159be8f","photo-5.bin?v=815b36c0f783"],"bytes":5069561};
 function readLetter(loadTrack,loadPhoto){
 const select = s => document.querySelector(s);
 const pages = [...document.querySelectorAll('section')];
@@ -155,7 +191,7 @@ let failed = false;
 let wantsMusic = true;
 let needsTap = false;
 let playRequest = 0;
-let blobUrl;
+let blobUrl=audio.src;
 audio.loop = false;
 audio.volume = .53;
 
@@ -198,7 +234,7 @@ async function loadMusic() {
     if (blobUrl) URL.revokeObjectURL(blobUrl);
     if (typeof loadTrack === 'function') {
       const bytes = await loadTrack();
-      blobUrl = URL.createObjectURL(new Blob([bytes],{type:'audio/mpeg'}));
+      blobUrl = URL.createObjectURL(new Blob([bytes],{type:'audio/mp4'}));
       audio.src = blobUrl;
     } else {
       audio.src = audio.dataset.track;
@@ -226,7 +262,7 @@ music.onclick = () => {
     syncAudio();
   } else playMusic();
 };
-loadMusic();
+syncAudio();
 
 const markers = pages.map((_, i) => {
   const b = document.createElement('button');
@@ -431,47 +467,124 @@ save.onclick = async () => {
 };
 
 }
+const gate=document.querySelector('#gate');
+const promptText=document.querySelector('#message');
+const progress=document.querySelector('#progress');
+const fill=document.querySelector('#fill');
+const rate=document.querySelector('#rate');
+const button=document.querySelector('#unseal');
+const player=document.querySelector('audio');
+
+function notice(text,retry=false){
+  gate.classList.remove('ready');
+  gate.onclick=null;
+  progress.hidden=true;
+  promptText.textContent=text;
+  button.hidden=!retry;
+  button.textContent='重新加载';
+  button.onclick=()=>location.reload();
+}
+
 async function openLetter(){
- const hint=document.getElementById('note');
- const fragment=location.hash.slice(1);
- if(!/^[a-zA-Z0-9_-]{22}$/.test(fragment)){
-   hint.textContent='请扫卡片上的二维码，或打开完整的信件链接。';return;
- }
- if(!window.crypto?.subtle){hint.textContent='请用 Safari 或 Chrome 打开完整的信件链接。';return}
- try{
-   const raw=Uint8Array.from(atob(fragment.replace(/-/g,'+').replace(/_/g,'/')+'=='),c=>c.charCodeAt(0));
-   const key=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt']);
-   async function loadFile(name){
-     const reply=await fetch(name);
-     if(!reply.ok)throw Error('load');
-     const bytes=new Uint8Array(await reply.arrayBuffer());
-     return crypto.subtle.decrypt({name:'AES-GCM',iv:bytes.subarray(0,12)},key,bytes.subarray(12));
-   }
-   const message=loadFile('letter.bin?v=f28fedae94b6');
-   const fetchSong=()=>loadFile('track.bin?v=66c55945134c');
-   let song=fetchSong();
-   song.catch(()=>{});
-   const data=await message;
-   const letter=JSON.parse(new TextDecoder().decode(data));
-   const style=document.createElement('style');
-   style.textContent="@font-face{font-family:Pen;src:url(data:font/woff;base64,"+letter.font+") format('woff');font-display:swap}";
-   document.head.append(style);
-   const t=document.createElement('template');t.innerHTML=letter.body;
-   for(const img of t.content.querySelectorAll('img[src],img[data-src]')){
-      const attr=img.hasAttribute('data-src')?'data-src':'src';
-      img.setAttribute(attr,letter.images[img.getAttribute(attr)]);
-   }
-   document.title=letter.title;
-   document.body.replaceChildren(t.content);
-   readLetter(()=>{
-     const pending=song;
-     song=null;
-     return pending || fetchSong();
-   },i=>loadFile(["photo-1.bin?v=8db54c3cf246","photo-2.bin?v=df46fe3f52ce","photo-3.bin?v=50edb153b148","photo-4.bin?v=b817f159be8f","photo-5.bin?v=815b36c0f783"][i]));
- }catch(error){
-   hint.textContent=error.name==='OperationError'?'链接不完整，请重新扫码。':'暂时没能打开信，请刷新重试。';
- }
+  const fragment=location.hash.slice(1);
+  if(!/^[a-zA-Z0-9_-]{22}$/.test(fragment)){
+    notice('请扫卡片上的二维码，或打开完整的信件链接。');
+    return;
+  }
+  if(!window.crypto?.subtle){
+    notice('请用 Safari 或 Chrome 打开完整的信件链接。');
+    return;
+  }
+  const raw=Uint8Array.from(atob(fragment.replace(/-/g,'+').replace(/_/g,'/')+'=='),c=>c.charCodeAt(0));
+  const key=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt']);
+  let count=0;
+  function advance(n){
+    count+=n;
+    const percent=Math.min(99, Math.floor(100*count/files.bytes));
+    rate.textContent=percent+'%';
+    fill.style.width=percent+'%';
+  }
+  async function unpack(file, report=false) {
+    const controller=new AbortController();
+    let timeout;
+    const arm=()=>{
+      clearTimeout(timeout);
+      timeout=setTimeout(()=>controller.abort(), 30000);
+    };
+    arm();
+    try {
+      const response=await fetch(file, {signal:controller.signal});
+      if(!response.ok) throw Error('download');
+      let data;
+      if (report && response.body?.getReader) {
+        const reader=response.body.getReader();
+        const chunks=[];
+        let length=0;
+        while(true){
+          const {value,done}=await reader.read();
+          if(done)break;
+          arm();
+          chunks.push(value);
+          length+=value.length;
+          advance(value.length);
+        }
+        data=new Uint8Array(length);
+        let offset=0;
+        for(const part of chunks){ data.set(part,offset);offset+=part.length; }
+      } else {
+        data=new Uint8Array(await response.arrayBuffer());
+        if(report)advance(data.length);
+      }
+      if(data.length < 29)throw Error('empty');
+      return await crypto.subtle.decrypt({name:'AES-GCM',iv:data.subarray(0,12)},key,data.subarray(12));
+    } finally {
+      clearTimeout(timeout);
+    }
+  }
+
+  const [song,body]=await Promise.all([unpack(files.song,true),unpack(files.letter,true)]);
+  const contents=JSON.parse(new TextDecoder().decode(body));
+  const page=document.createElement('template');
+  page.innerHTML=contents.body;
+  player.volume=.53;
+  player.loop=false;
+  player.src=URL.createObjectURL(new Blob([song],{type:'audio/mp4'}));
+  fill.style.width='100%';
+  rate.textContent='100%';
+  let opened=false;
+  let starting=false;
+  const error=()=>notice('音乐没能播放，请重试',true);
+  player.addEventListener('error',error);
+  async function start(){
+    if(opened || starting)return;
+    starting=true;
+    gate.onclick=null;
+    button.hidden=true;
+    promptText.textContent='音乐准备好了';
+    try {
+      // Invoke play directly on the tap, while the browser's user activation is valid.
+      await player.play();
+    } catch(err) {
+      starting=false;
+      if(!['NotAllowedError','AbortError'].includes(err.name)){error();return;}
+      gate.classList.add('ready');
+      progress.hidden=true;
+      button.hidden=false;
+      promptText.textContent='Let It Be';
+      button.textContent='轻点拆信';
+      gate.onclick=start;
+      return;
+    }
+    opened=true;
+    player.removeEventListener('error',error);
+    document.title=contents.title;
+    // Leave the already playing audio element in the document throughout the letter.
+    gate.replaceWith(page.content);
+    readLetter(()=>unpack(files.song),i=>unpack(files.photos[i]));
+  }
+  await start();
 }
 window.addEventListener('hashchange',()=>location.reload());
-openLetter();
+openLetter().catch(err=>notice(err.name==='OperationError'?'请重新扫描卡片上的二维码':'网络有点慢，请重试',true));
+
 </script></body></html>

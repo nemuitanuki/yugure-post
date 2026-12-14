@@ -8,9 +8,9 @@
 <meta name="referrer" content="no-referrer">
 <title>一封信</title>
 <link rel="preload" as="image" href="scene-6.webp">
-<link rel="preload" as="font" type="font/woff" href="pen.woff?v=4" crossorigin>
+<link rel="preload" as="font" type="font/woff" href="pen.woff?v=5" crossorigin>
 <style>
-@font-face{font-family:Pen;src:url('pen.woff?v=4') format('woff');font-display:swap}
+@font-face{font-family:Pen;src:url('pen.woff?v=5') format('woff');font-display:swap}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html,body{margin:0;height:100%;background:#382d31}
@@ -137,6 +137,40 @@ figcaption span{color:#c35646;margin:0 .55em}
   .albumFoot{padding-bottom:max(5px,env(safe-area-inset-bottom))}
 }
 
+/* The last sheet uses the same paper and red wax as the opening envelope. */
+.receipt{display:flex;flex-direction:column;align-items:center;gap:clamp(19px,4.8vh,46px)}
+#sendNote{display:block;position:relative;width:min(67vw,40vh,336px);aspect-ratio:300/239;
+  border-radius:6px;isolation:isolate;text-shadow:none;filter:drop-shadow(0 10px 15px #30100945)}
+#sendNote::before{content:'';position:absolute;inset:30.5% 0 0;border-radius:6px;background:#dab28d;z-index:-1}
+#sendNote .paper{position:absolute;display:block;inset:1% 5% 10%;background:#fffbf1;
+  border-radius:4px;transform:rotate(-3deg);box-shadow:0 1px 6px #71382735;transition:transform .36s;color:#5a382f}
+.recipient{position:absolute;top:8%;left:8%;color:#886452;font-size:clamp(15px,min(4.4vw,2.55vh),21px);letter-spacing:.13em}
+.seal{width:14%;position:absolute;right:5%;top:6%;transform:rotate(5deg)}
+.replyInk{position:absolute;top:28%;left:12%;width:76%;border-bottom:1px solid #d2b895a1;
+  letter-spacing:.14em;font-size:clamp(21px,min(7.9vw,4.8vh),40px);line-height:1.55}
+.flap{position:absolute;left:0;bottom:0;width:100%}
+@media(hover:hover){#sendNote:hover .paper{transform:translateY(-6%) rotate(-1deg)}}
+#sendNote:active .paper{transform:translateY(4%) rotate(0)}
+#sendHint{font-size:clamp(14px,4vw,19px);letter-spacing:.06em}
+#answer{padding:9px;background:#fff7e7;color:#5d392f;cursor:default;border:0;border-radius:9px;
+  width:min(86vw,398px);box-shadow:0 14px 60px #1b0e0c52;text-align:center;text-shadow:none}
+#answer::backdrop{background:#1e131074;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+#answer[open]{animation:appear .32s ease both}
+.noteInner{border:1px solid #d8b699;border-radius:4px;padding:clamp(18px,4vh,36px) 5px 18px}
+.noteInner svg{color:#b55646}
+#replyText{font-size:clamp(20px,6.1vw,28px);letter-spacing:.055em;line-height:1.65;margin:15px 0 12px;text-shadow:none}
+#sendStatus{display:block;color:#7b5747;font-size:15px;line-height:1.6;min-height:1.6em}
+.replyActions{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:20px}
+.replyActions button{font-size:17px;letter-spacing:.08em;border-radius:28px;padding:0 24px;border:1px solid #c9957d}
+#closeNote{background:#9d483b;color:#fff9ed;border-color:#9d483b;outline-color:#9d483b}
+@media(max-height:470px){
+  #sendNote{width:min(58vw,37vh)}
+  .receipt{gap:10px}
+  .replyInk{font-size:4.5vh}
+  .recipient{font-size:2.6vh}
+}
+@media(max-width:355px){nav button{width:10.8vw}}
+
 #gate{position:fixed;inset:0;display:grid;place-items:center;background:linear-gradient(#47272742,#42201144 48%,#1b11144d),url('scene-6.webp') 63% 56%/cover no-repeat,linear-gradient(#e8b799,#845a55);cursor:default}
 .invitation{width:min(88%,440px);display:flex;align-items:center;flex-direction:column;text-align:center;transform:translateY(-4vh)}
 .mail{width:clamp(122px,min(44vw,23vh),194px);filter:drop-shadow(0 7px 10px #4c210f42);margin-bottom:clamp(14px,3vh,30px)}
@@ -174,8 +208,8 @@ figcaption span{color:#c35646;margin:0 .55em}
 <audio preload="auto" playsinline></audio>
 
 <script>
-const files={"letter":"letter.bin?v=77ab430395a2","song":"track.bin?v=e04fea23ee15","photos":["photo-1.bin?v=8db54c3cf246","photo-2.bin?v=df46fe3f52ce","photo-3.bin?v=50edb153b148","photo-4.bin?v=b817f159be8f","photo-5.bin?v=815b36c0f783"],"bytes":5069561};
-function readLetter(loadTrack,loadPhoto){
+const files={"letter":"letter.bin?v=00f8d4a4a22d","song":"track.bin?v=e04fea23ee15","photos":["photo-1.bin?v=8db54c3cf246","photo-2.bin?v=df46fe3f52ce","photo-3.bin?v=50edb153b148","photo-4.bin?v=b817f159be8f","photo-5.bin?v=815b36c0f783"],"bytes":5071914};
+function readLetter(loadTrack,loadPhoto,delivery){
 const select = s => document.querySelector(s);
 const pages = [...document.querySelectorAll('section')];
 const views = [...document.querySelectorAll('#views img')];
@@ -184,6 +218,9 @@ const music = select('#music');
 const musicState = select('.track small');
 const next = select('#next');
 const again = select('#again');
+const receipt = select('#answer');
+const replyPage = select('.receipt');
+const photoPage = select('.final');
 let index = 0;
 let lastTurn = -Infinity;
 let loading = false;
@@ -273,7 +310,9 @@ const markers = pages.map((_, i) => {
 });
 markers[0].setAttribute('aria-current','step');
 function prepare(n) {
-  const target = views[n] || select('figure img');
+  const target = pages[n] === photoPage ? select('figure img') :
+    pages[n] === replyPage ? views[0] : views[n];
+  if (!target) return;
   if (!target.src) target.src = target.dataset.src;
 }
 prepare(1);
@@ -284,12 +323,13 @@ function turn(n) {
   if (needsTap && !audio.ended) playMusic();
   prepare(n);
   const end = n === pages.length - 1;
-  if (end) {
+  const albumPage = pages[n] === photoPage;
+  if (albumPage) {
     prepare(views.length - 1);
     loadPicture(0);
   }
   document.body.classList.toggle('end', end);
-  document.body.classList.toggle('reading', n > 0 && !end);
+  document.body.classList.toggle('reading', n > 0 && !albumPage);
   pages[index].hidden = true;
   markers[index].removeAttribute('aria-current');
   index = n;
@@ -298,7 +338,7 @@ function turn(n) {
   select('main').scrollTop = 0;
   next.hidden = end;
   again.hidden = !end;
-  views.forEach((v,i) => v.classList.toggle('lit', i === Math.min(n,views.length-1)));
+  views.forEach((v,i) => v.classList.toggle('lit', i === (end ? 0 : Math.min(n,views.length-1))));
   if (!end) prepare(n+1);
 }
 document.addEventListener('click', e => {
@@ -307,7 +347,7 @@ document.addEventListener('click', e => {
 next.onclick = () => turn(index+1);
 again.onclick = () => turn(0);
 document.addEventListener('keydown', e => {
-  if(e.altKey || e.ctrlKey || e.metaKey) return;
+  if(e.altKey || e.ctrlKey || e.metaKey || receipt.open) return;
   if (album.open) {
     if (!zoomed && ['ArrowLeft','ArrowRight'].includes(e.key)) {
       e.preventDefault();
@@ -322,6 +362,51 @@ document.addEventListener('keydown', e => {
     turn(index+1);
   }
 });
+
+// Never send on load or navigation. Only the explicit reply and retry buttons submit.
+const send = select('#sendNote'), hintLine = select('#sendHint');
+const statusLine = select('#sendStatus'), retry = select('#retryNote');
+let sent = false, pending = false, noteId;
+const deliveryEnabled = typeof delivery !== 'undefined' && delivery && delivery.url;
+if (!deliveryEnabled) hintLine.textContent = '轻点信封，看看里面的话';
+async function postReply() {
+  if (sent || pending || !deliveryEnabled) return;
+  pending = true;
+  retry.hidden = true;
+  statusLine.textContent = hintLine.textContent = '回执寄送中…';
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 20000);
+  try {
+    if (!noteId) noteId = Array.from(crypto.getRandomValues(new Uint8Array(16)),
+      b => b.toString(16).padStart(2,'0')).join('');
+    const result = await fetch(delivery.url,{
+      method: 'POST', cache: 'no-store', credentials: 'same-origin',
+      referrerPolicy: 'no-referrer', redirect: 'error',
+      headers: {'Content-Type':'text/plain;charset=UTF-8'},
+      body: JSON.stringify({code:delivery.code, id:noteId}),
+      signal:controller.signal
+    });
+    if (!result.ok || (await result.json()).ok !== true) throw new Error('no confirmation');
+    sent = true;
+    statusLine.textContent = statusLine.dataset.sent;
+    hintLine.textContent = '回执已寄出，轻点可以再看一次';
+  } catch {
+    statusLine.textContent = '还没确认送达，可以再试一次';
+    hintLine.textContent = '还没确认送达，轻点信封重试';
+    retry.hidden = false;
+  } finally {
+    clearTimeout(timer);
+    pending = false;
+  }
+}
+send.onclick = () => {
+  if (replyPage.hidden || receipt.open) return;
+  receipt.showModal();
+  postReply();
+};
+retry.onclick = postReply;
+select('#closeNote').onclick = () => receipt.close();
+receipt.addEventListener('close', () => send.focus({preventScroll:true}));
 
 const album = select('#album');
 const film = select('#film');
@@ -580,7 +665,7 @@ async function openLetter(){
     document.title=contents.title;
     // Leave the already playing audio element in the document throughout the letter.
     gate.replaceWith(page.content);
-    readLetter(()=>unpack(files.song),i=>unpack(files.photos[i]));
+    readLetter(()=>unpack(files.song),i=>unpack(files.photos[i]),contents.delivery);
   }
   await start();
 }

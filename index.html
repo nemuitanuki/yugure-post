@@ -38,8 +38,6 @@ header{position:absolute;top:var(--top);width:100%;padding:0 max(env(safe-area-i
 .stamp{gap:10px;font-size:clamp(1.05rem,1.55vw,1.4rem);letter-spacing:.14em}
 .stamp svg{width:clamp(42px,4vw,62px);filter:drop-shadow(0 1px 4px #3c211d42)}
 #music{margin-left:auto;gap:10px;text-align:left}
-#fullSong{position:relative;display:flex;align-items:center;min-height:44px;margin-left:12px;padding-left:13px;font-size:1rem;letter-spacing:.06em;text-underline-offset:.32em;white-space:nowrap}
-#fullSong::before{content:'';position:absolute;left:0;height:20px;width:1px;background:currentColor;opacity:.6}
 .disc{position:relative;display:block;width:44px;aspect-ratio:1;border-radius:50%;box-shadow:0 1px 6px #271c1a47;
 background:radial-gradient(circle,#482a20 0 4%,#ffbc91 5% 8%,#df795c 9% 26%,transparent 27%),
 repeating-radial-gradient(circle,#fff1 0 .6px,transparent .8px 2px),conic-gradient(#252124,#514743 11%,#262323 23% 43%,#66554d 57%,#211f20 72%,#252124);animation:spin 7s linear infinite paused}
@@ -47,8 +45,7 @@ repeating-radial-gradient(circle,#fff1 0 .6px,transparent .8px 2px),conic-gradie
 @keyframes spin{to{transform:rotate(360deg)}}
 .track{display:grid;gap:3px;font:1.17rem/1.05 Georgia,serif;letter-spacing:.03em}
 #music[aria-pressed=false] .pause,#music[aria-pressed=true] .play{display:none}
-.track small{font: .82rem/1.15 Pen,'Kaiti SC','KaiTi',serif;letter-spacing:.08em}
-#fallback{position:absolute;top:calc(var(--top) + 47px);right:5vw;font-size:.875rem;background:#52352ecc;border-radius:4px;padding:.4em .7em;z-index:2}
+.track small{font: .82rem/1.15 Georgia,Pen,serif;letter-spacing:.03em;min-width:5.3em;white-space:nowrap;font-variant-numeric:tabular-nums}
 main{position:absolute;inset:calc(var(--top) + 55px) 0 calc(var(--bottom) + 82px);display:flex;flex-direction:column;overflow:auto;scrollbar-width:none;padding:0 4%}
 section{margin:auto;width:100%;text-align:center;
   animation:appear .68s ease both;font-size:clamp(1rem,min(4.85vw,3.35vh),2.1rem);letter-spacing:.055em;line-height:1.85}
@@ -79,13 +76,12 @@ figcaption small{display:block;font-size:max(.875rem,.73em);color:#795e51;margin
 figcaption span{color:#c35646;margin:0 .55em}
 @media(max-width:600px){
   .disc{width:34px}#music{gap:6px}.track{font-size:1rem}#music svg{width:16px}
-  #fullSong{font-size:.938rem;margin-left:8px;padding-left:9px}
   .stamp{gap:6px;letter-spacing:.08em}.opening{bottom:6vh}
   html{background:#231b1b}
   section{letter-spacing:.025em}
   p+p{margin-top:.86em}
 }
-@media(max-width:365px){.stamp svg{width:32px}.stamp{font-size:1rem}.disc{display:none}}
+@media(max-width:365px){.stamp svg{width:32px}.stamp{font-size:1rem}.disc{width:30px}}
 @media(max-height:590px){
   body{--top:max(env(safe-area-inset-top),6px);--bottom:max(env(safe-area-inset-bottom),4px)}
   main{inset:calc(var(--top) + 48px) 0 calc(var(--bottom) + 57px)}
@@ -104,47 +100,133 @@ figcaption span{color:#c35646;margin:0 .55em}
 }
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
 
+#cover{position:relative;width:100%;cursor:zoom-in;line-height:1}
+#cover span{position:absolute;bottom:9px;right:9px;display:flex;align-items:center;gap:6px;padding:6px 10px;
+  font:14px/1.1 Pen,serif;letter-spacing:.04em;border-radius:16px;color:#fff9ef;background:rgba(45,24,20,.75)}
+#album{inset:0;margin:0;border:0;width:100%;max-width:none;height:100%;height:100dvh;max-height:none;
+  background:#191516;color:#fff6ed;overflow:hidden;cursor:auto;text-shadow:none;letter-spacing:.05em;
+  padding:max(env(safe-area-inset-top),10px) 0 max(env(safe-area-inset-bottom),16px)}
+#album[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto;grid-template-columns:100%;gap:12px;animation:appear .22s ease both}
+#album::backdrop{background:#191516}
+#album .tools{display:flex;align-items:center;justify-content:space-between;margin:0 auto;
+  width:100%;max-width:720px;padding:0 max(12px,env(safe-area-inset-right)) 0 max(12px,env(safe-area-inset-left))}
+.tools button{min-width:44px;min-height:44px}
+.tools button:disabled{opacity:.32;cursor:default}
+.tools svg{width:23px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#position{font:17px Georgia,serif;letter-spacing:.14em;font-variant-numeric:tabular-nums}
+#zoom[aria-pressed=true] .plus{display:none}
+#film{display:flex;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;
+  scrollbar-width:none;min-height:0;width:100%;outline-offset:-2px}
+.frame{position:relative;flex:0 0 100%;height:100%;scroll-snap-align:start;scroll-snap-stop:always;overflow:hidden}
+.frame img{display:block;width:100%;height:100%;object-fit:contain;cursor:zoom-in;
+  -webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto}
+.frame img:not([src]){visibility:hidden}
+.frame.zoomed{overflow:auto;overscroll-behavior:contain;scrollbar-width:none}
+.frame.zoomed img{cursor:zoom-out}
+#film.enlarged{overflow:hidden}
+#film::-webkit-scrollbar,.frame::-webkit-scrollbar{display:none}
+#savePhoto{gap:9px;padding:0 21px;font-size:17px;letter-spacing:.08em;color:#3c2925;border-radius:25px;background:#fff3e2}
+#savePhoto svg{width:19px}
+#photoHint{font:14px/1.4 Pen,serif;color:#e1cfc3;text-align:center;margin-top:7px}
+@media (orientation:landscape) and (max-height:580px){
+  #album[open]{padding:0;gap:0;grid-template-rows:auto minmax(0,1fr) auto}
+  #album .tools{max-width:none}
+  #photoHint{display:none}
+  #savePhoto{min-height:36px;font-size:15px}
+  .albumFoot{padding-bottom:max(5px,env(safe-area-inset-bottom))}
+}
+
 #note{display:grid;place-items:center;height:100%;text-align:center;font:17px/2 system-ui,sans-serif;letter-spacing:.1em;padding:2rem;color:#583932;text-shadow:none;background:linear-gradient(#ffe2c9,#f2d5cf 58%,#b9b8ce)}
 </style></head><body><div id="note" role="status">正在拆信…</div>
 <script>
-function readLetter(){
+function readLetter(loadTrack,loadPhoto){
 const select = s => document.querySelector(s);
 const pages = [...document.querySelectorAll('section')];
 const views = [...document.querySelectorAll('#views img')];
 const audio = select('audio');
 const music = select('#music');
-const fullSong = select('#fullSong');
 const musicState = select('.track small');
-const fallback = select('#fallback');
 const next = select('#next');
 const again = select('#again');
 let index = 0;
-let touchedMusic = false;
 let lastTurn = -Infinity;
+let loading = false;
+let failed = false;
+let wantsMusic = true;
+let needsTap = false;
+let playRequest = 0;
+let blobUrl;
 audio.loop = false;
 audio.volume = .53;
 
-function sound(on) {
-  touchedMusic = true;
-  fallback.hidden = true;
-  if (!on) {
-    audio.pause();
-    return;
-  }
-  if (audio.ended) audio.currentTime = 0;
-  audio.play().catch(err => {
-    if (err.name !== 'AbortError') fallback.hidden = false;
-  });
+function clockTime(seconds) {
+  return Math.floor(seconds/60) + ':' + String(Math.floor(seconds%60)).padStart(2,'0');
 }
+
 function syncAudio() {
-  const on = !audio.paused && !audio.ended && !audio.error;
-  musicState.textContent = audio.ended ? '重新试听' : '原唱试听';
+  const on = !failed && !audio.ended && (loading ? wantsMusic : !audio.paused);
+  const action = failed ? '重试播放' : audio.ended ? '重新播放' : on ? '暂停' : '播放';
   music.setAttribute('aria-pressed', String(on));
-  music.setAttribute('aria-label', (on ? '暂停' : audio.ended ? '重新播放' : '播放') + '披头士 Let It Be 试听');
+  music.setAttribute('aria-label', action + ' The Beatles · Let It Be');
+  musicState.textContent = failed ? '点击重试' : needsTap ? '轻点播放'
+    : audio.ended ? '再听一遍' : loading && wantsMusic ? '正在载入'
+    : Number.isFinite(audio.duration) ? clockTime(audio.currentTime) + ' / ' + clockTime(audio.duration)
+    : 'The Beatles';
 }
-for (const name of ['playing','pause','ended','error']) audio.addEventListener(name,syncAudio);
-music.onclick = () => sound(audio.paused || audio.ended || Boolean(audio.error));
-fullSong.onclick = () => sound(false);
+
+function playMusic() {
+  wantsMusic = true;
+  needsTap = false;
+  if (loading) { syncAudio(); return; }
+  if (audio.ended) audio.currentTime = 0;
+  const request = ++playRequest;
+  audio.play().catch(error => {
+    if (request !== playRequest || !wantsMusic) return;
+    needsTap = error.name === 'NotAllowedError' || error.name === 'AbortError';
+    failed = !needsTap;
+    syncAudio();
+  });
+  syncAudio();
+}
+
+async function loadMusic() {
+  loading = true;
+  wantsMusic = true;
+  failed = needsTap = false;
+  syncAudio();
+  try {
+    if (blobUrl) URL.revokeObjectURL(blobUrl);
+    if (typeof loadTrack === 'function') {
+      const bytes = await loadTrack();
+      blobUrl = URL.createObjectURL(new Blob([bytes],{type:'audio/mpeg'}));
+      audio.src = blobUrl;
+    } else {
+      audio.src = audio.dataset.track;
+    }
+    loading = false;
+    if (wantsMusic) playMusic();
+    else syncAudio();
+  } catch (error) {
+    loading = false;
+    failed = true;
+    syncAudio();
+  }
+}
+
+audio.addEventListener('playing', () => { needsTap = failed = false; syncAudio(); });
+audio.addEventListener('ended', () => { wantsMusic = needsTap = false; syncAudio(); });
+audio.addEventListener('error', () => { failed = true; syncAudio(); });
+for (const name of ['pause','loadedmetadata','timeupdate']) audio.addEventListener(name,syncAudio);
+music.onclick = () => {
+  if (failed) return loadMusic();
+  if (loading ? wantsMusic : !audio.paused && !audio.ended) {
+    ++playRequest;
+    wantsMusic = needsTap = false;
+    audio.pause();
+    syncAudio();
+  } else playMusic();
+};
+loadMusic();
 
 const markers = pages.map((_, i) => {
   const b = document.createElement('button');
@@ -163,10 +245,13 @@ function turn(n) {
   if (n === index || n < 0 || n >= pages.length) return;
   if (performance.now()-lastTurn < 260) return;
   lastTurn = performance.now();
-  if (!touchedMusic) sound(true);
+  if (needsTap && !audio.ended) playMusic();
   prepare(n);
   const end = n === pages.length - 1;
-  if (end) prepare(views.length - 1);
+  if (end) {
+    prepare(views.length - 1);
+    loadPicture(0);
+  }
   document.body.classList.toggle('end', end);
   document.body.classList.toggle('reading', n > 0 && !end);
   pages[index].hidden = true;
@@ -181,12 +266,19 @@ function turn(n) {
   if (!end) prepare(n+1);
 }
 document.addEventListener('click', e => {
-  if (!e.target.closest('button,a,nav')) turn(index+1);
+  if (!e.target.closest('button,a,nav,dialog')) turn(index+1);
 });
 next.onclick = () => turn(index+1);
 again.onclick = () => turn(0);
 document.addEventListener('keydown', e => {
   if(e.altKey || e.ctrlKey || e.metaKey) return;
+  if (album.open) {
+    if (!zoomed && ['ArrowLeft','ArrowRight'].includes(e.key)) {
+      e.preventDefault();
+      shiftPhoto(e.key === 'ArrowLeft' ? -1 : 1);
+    }
+    return;
+  }
   if(e.key === 'ArrowLeft') turn(index-1);
   if(e.key === 'ArrowRight') turn(index+1);
   if((e.key === ' ' || e.key === 'Enter') && !e.target.closest('button,a')) {
@@ -194,6 +286,149 @@ document.addEventListener('keydown', e => {
     turn(index+1);
   }
 });
+
+const album = select('#album');
+const film = select('#film');
+const cover = select('#cover');
+const save = select('#savePhoto');
+const zoom = select('#zoom');
+const hint = select('#photoHint');
+const photos = [...film.querySelectorAll('img')].map((img,i) => ({
+  img, frame:img.parentElement, name:'photo-'+(i+1)+'.jpg', state:'idle'
+}));
+let current = 0;
+let zoomed = false;
+
+function showControls() {
+  const photo = photos[current];
+  const broken = photo.state === 'failed';
+  select('#position').textContent = (current+1)+' / '+photos.length;
+  select('#prevPhoto').disabled = current === 0;
+  select('#nextPhoto').disabled = current === photos.length-1;
+  save.disabled = !(broken || photo.state === 'ready');
+  save.querySelector('span').textContent = broken ? '重新加载' : '保存原图';
+  zoom.disabled = photo.state !== 'ready';
+  zoom.setAttribute('aria-pressed', String(zoomed));
+  zoom.setAttribute('aria-label', zoomed ? '查看全图' : '放大照片');
+  hint.textContent = broken ? '照片没能载入，请重试' : save.disabled ? '正在载入原图…'
+    : zoomed ? '拖动查看细节 · 轻点还原' : '左右滑动 · 长按照片也可保存';
+}
+
+async function loadPicture(i) {
+  const p = photos[i];
+  if (!p || p.state === 'ready' || p.state === 'pending') return;
+  p.state = 'pending';
+  if (i === current) showControls();
+  try {
+    if (typeof loadPhoto === 'function') {
+      const bytes = await loadPhoto(i);
+      p.file = new File([bytes],p.name,{type:'image/jpeg'});
+      p.url = URL.createObjectURL(p.file);
+    } else p.url = p.name;
+    await new Promise((resolve, reject) => {
+      p.img.onload = resolve;
+      p.img.onerror = reject;
+      p.img.src = p.url;
+    });
+    p.state = 'ready';
+  } catch (err) {
+    if (p.file) URL.revokeObjectURL(p.url);
+    p.img.removeAttribute('src');
+    p.state = 'failed';
+  }
+  if (i === current) showControls();
+}
+
+function showCurrent(i) {
+  current = i;
+  showControls();
+  loadPicture(i);
+  if (photos[i+1]?.state === 'idle') loadPicture(i+1);
+}
+
+function setZoom(on, x=.5, y=.5) {
+  const {img,frame,state} = photos[current];
+  zoomed = on && state === 'ready';
+  film.classList.toggle('enlarged',zoomed);
+  frame.classList.toggle('zoomed',zoomed);
+  if (zoomed) {
+    const scale = Math.min(frame.clientWidth/img.naturalWidth, frame.clientHeight/img.naturalHeight)*2.5;
+    img.style.width = Math.max(frame.clientWidth, img.naturalWidth*scale)+'px';
+    img.style.height = Math.max(frame.clientHeight, img.naturalHeight*scale)+'px';
+    frame.scrollLeft = (img.clientWidth - frame.clientWidth)/2+(x-.5)*img.clientWidth;
+    frame.scrollTop = (img.clientHeight - frame.clientHeight)/2+(y-.5)*img.clientHeight;
+  } else {
+    img.style.width = img.style.height = '';
+    frame.scrollLeft = frame.scrollTop = 0;
+  }
+  showControls();
+}
+
+function shiftPhoto(by) {
+  const target = current+by;
+  if (!photos[target]) return;
+  if (zoomed) setZoom(false);
+  loadPicture(target);
+  film.scrollTo({left:target*film.clientWidth,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+}
+film.addEventListener('scroll', () => {
+  if (!album.open || !film.clientWidth || zoomed) return;
+  const i = Math.max(0, Math.min(photos.length-1,Math.round(film.scrollLeft/film.clientWidth)));
+  if (current !== i) showCurrent(i);
+},{passive:true});
+window.addEventListener('resize', () => {
+  if (!album.open) return;
+  if (zoomed) setZoom(false);
+  film.scrollLeft = current*film.clientWidth;
+});
+photos.forEach(({img},i) => {
+  img.onclick = e => {
+    if (i !== current || photos[i].state !== 'ready') return;
+    const r = img.getBoundingClientRect();
+    const scale = Math.min(r.width/img.naturalWidth,r.height/img.naturalHeight);
+    setZoom(!zoomed, .5+(e.clientX-r.left-r.width/2)/(scale*img.naturalWidth),
+      .5+(e.clientY-r.top-r.height/2)/(scale*img.naturalHeight));
+  };
+});
+cover.onclick = () => {
+  if (!photos[0].img.src) photos[0].img.src = select('#cover img').src;
+  album.showModal();
+  film.scrollLeft = 0;
+  showCurrent(0);
+};
+select('#closeAlbum').onclick = () => album.close();
+album.onclose = () => {
+  if (zoomed) setZoom(false);
+  cover.focus({preventScroll:true});
+};
+select('#prevPhoto').onclick = () => shiftPhoto(-1);
+select('#nextPhoto').onclick = () => shiftPhoto(1);
+zoom.onclick = () => setZoom(!zoomed);
+save.onclick = async () => {
+  const p = photos[current];
+  if (p.state === 'failed') return loadPicture(current);
+  if (p.state !== 'ready') return;
+  const apple = /iPhone|iPad|iPod/.test(navigator.userAgent) ||
+    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints>1);
+  if (apple && p.file && navigator.share && navigator.canShare?.({files:[p.file]})) {
+    try {
+      hint.textContent = '在分享菜单中选择「存储图像」';
+      await navigator.share({files:[p.file]});
+      return;
+    } catch (err) {
+      if (err.name === 'AbortError') return;
+    } finally {
+      showControls();
+    }
+  }
+  const link = document.createElement('a');
+  link.href = p.url;
+  link.download = p.name;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  hint.textContent = '可在下载中查看，也可以长按照片保存';
+};
 
 }
 async function openLetter(){
@@ -206,22 +441,33 @@ async function openLetter(){
  try{
    const raw=Uint8Array.from(atob(fragment.replace(/-/g,'+').replace(/_/g,'/')+'=='),c=>c.charCodeAt(0));
    const key=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt']);
-   const reply=await fetch('letter.bin?v=26f7701d5633');
-   if(!reply.ok)throw Error('load');
-   const bytes=new Uint8Array(await reply.arrayBuffer());
-   const data=await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes.slice(0,12)},key,bytes.slice(12));
+   async function loadFile(name){
+     const reply=await fetch(name);
+     if(!reply.ok)throw Error('load');
+     const bytes=new Uint8Array(await reply.arrayBuffer());
+     return crypto.subtle.decrypt({name:'AES-GCM',iv:bytes.subarray(0,12)},key,bytes.subarray(12));
+   }
+   const message=loadFile('letter.bin?v=f28fedae94b6');
+   const fetchSong=()=>loadFile('track.bin?v=66c55945134c');
+   let song=fetchSong();
+   song.catch(()=>{});
+   const data=await message;
    const letter=JSON.parse(new TextDecoder().decode(data));
    const style=document.createElement('style');
    style.textContent="@font-face{font-family:Pen;src:url(data:font/woff;base64,"+letter.font+") format('woff');font-display:swap}";
    document.head.append(style);
    const t=document.createElement('template');t.innerHTML=letter.body;
-   for(const img of t.content.querySelectorAll('img')){
+   for(const img of t.content.querySelectorAll('img[src],img[data-src]')){
       const attr=img.hasAttribute('data-src')?'data-src':'src';
       img.setAttribute(attr,letter.images[img.getAttribute(attr)]);
    }
    document.title=letter.title;
    document.body.replaceChildren(t.content);
-   readLetter();
+   readLetter(()=>{
+     const pending=song;
+     song=null;
+     return pending || fetchSong();
+   },i=>loadFile(["photo-1.bin?v=8db54c3cf246","photo-2.bin?v=df46fe3f52ce","photo-3.bin?v=50edb153b148","photo-4.bin?v=b817f159be8f","photo-5.bin?v=815b36c0f783"][i]));
  }catch(error){
    hint.textContent=error.name==='OperationError'?'链接不完整，请重新扫码。':'暂时没能打开信，请刷新重试。';
  }
